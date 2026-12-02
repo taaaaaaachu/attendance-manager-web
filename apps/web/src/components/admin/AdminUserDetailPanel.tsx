@@ -1,5 +1,9 @@
 import type { AdminUserDetail } from "@attendance/shared";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { CalendarPanel } from "../CalendarPanel";
 import { StatsPanel } from "../StatsPanel";
 
@@ -32,12 +36,12 @@ export function AdminUserDetailPanel({ detail, holidays, onClose, onDelete }: Pr
   };
 
   return (
-    <div className="admin-detail-panel">
-      <div className="admin-detail-header">
-        <h2>{detail ? detail.userId : "読み込み中..."}</h2>
-        <button type="button" onClick={onClose}>
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex w-full items-center justify-between gap-3">
+        <h2 className="text-base font-semibold break-all">{detail ? detail.userId : "読み込み中..."}</h2>
+        <Button type="button" variant="outline" onClick={onClose}>
           閉じる
-        </button>
+        </Button>
       </div>
       {detail && (
         <>
@@ -52,43 +56,49 @@ export function AdminUserDetailPanel({ detail, holidays, onClose, onDelete }: Pr
             onDayContextMenu={noop}
             readOnly
           />
-          <section className="admin-danger-zone">
-            <h3>危険な操作</h3>
-            <p>
+          <section className="mt-2 flex w-full flex-col items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
+            <h3 className="text-sm font-semibold text-destructive">危険な操作</h3>
+            <p className="text-sm">
               このユーザーの勤怠・設定・連携データを完全に削除します。続行するには
-              <strong>{detail.userId}</strong> を入力してください。
+              <strong className="mx-1 break-all">{detail.userId}</strong> を入力してください。
             </p>
-            <button type="button" className="danger-button" onClick={() => setDeleteDialogOpen(true)}>
+            <Button type="button" variant="destructive" onClick={() => setDeleteDialogOpen(true)}>
               このユーザーを削除
-            </button>
+            </Button>
           </section>
         </>
       )}
-      {detail && deleteDialogOpen && (
-        <div className="modal-overlay" onClick={() => !deleting && setDeleteDialogOpen(false)}>
-          <div className="modal admin-delete-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>ユーザーを完全に削除しますか？</h3>
-            <p>
-              <strong>{detail.userId}</strong> の勤怠・設定・連携データを削除します。この操作は元に戻せません。
-            </p>
-            <label htmlFor="admin-delete-user-confirmation">確認のためユーザーIDを入力</label>
-            <input
-              id="admin-delete-user-confirmation"
-              type="text"
-              value={deleteConfirmation}
-              onChange={(e) => setDeleteConfirmation(e.target.value)}
-              autoComplete="off"
-            />
-            <div className="modal-actions">
-              <button type="button" onClick={() => setDeleteDialogOpen(false)} disabled={deleting}>
-                キャンセル
-              </button>
-              <button type="button" className="danger-button" disabled={!canDelete} onClick={handleDelete}>
-                {deleting ? "削除中..." : "完全に削除する"}
-              </button>
+
+      {detail && (
+        <Dialog open={deleteDialogOpen} onOpenChange={(open) => !open && !deleting && setDeleteDialogOpen(false)}>
+          <DialogContent showCloseButton={false}>
+            <DialogHeader>
+              <DialogTitle>ユーザーを完全に削除しますか？</DialogTitle>
+              <DialogDescription>
+                <strong className="break-all text-foreground">{detail.userId}</strong>{" "}
+                の勤怠・設定・連携データを削除します。この操作は元に戻せません。
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-1.5">
+              <Label htmlFor="admin-delete-user-confirmation">確認のためユーザーIDを入力</Label>
+              <Input
+                id="admin-delete-user-confirmation"
+                type="text"
+                value={deleteConfirmation}
+                onChange={(e) => setDeleteConfirmation(e.target.value)}
+                autoComplete="off"
+              />
             </div>
-          </div>
-        </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setDeleteDialogOpen(false)} disabled={deleting}>
+                キャンセル
+              </Button>
+              <Button type="button" variant="destructive" disabled={!canDelete} onClick={handleDelete}>
+                {deleting ? "削除中..." : "完全に削除する"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

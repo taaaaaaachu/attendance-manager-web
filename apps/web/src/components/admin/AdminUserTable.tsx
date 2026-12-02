@@ -1,4 +1,6 @@
 import type { AdminUserSummary, ClosingDayShift, Period } from "@attendance/shared";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const CLOSING_DAY_SHIFT_LABEL: Record<ClosingDayShift, string> = {
   none: "そのまま",
@@ -26,37 +28,39 @@ interface Props {
 
 export function AdminUserTable({ users, onSelectUser }: Props) {
   if (users.length === 0) {
-    return <p>該当するユーザーがいません。</p>;
+    return <p className="text-sm text-muted-foreground">該当するユーザーがいません。</p>;
   }
 
   return (
-    <table className="admin-user-table">
-      <thead>
-        <tr>
-          <th>ユーザー</th>
-          <th>締め日</th>
-          <th>集計期間</th>
-          <th>出社率</th>
-          <th>出社日数</th>
-          <th>在宅日数</th>
-          <th>目標出社率</th>
-        </tr>
-      </thead>
-      <tbody>
-        {users.map((u) => (
-          <tr key={u.userId} onClick={() => onSelectUser(u.userId)} className="admin-user-row">
-            <td>{u.userId}</td>
-            <td>
-              {closingDayLabel(u.closingDay)}({CLOSING_DAY_SHIFT_LABEL[u.closingDayShift]})
-            </td>
-            <td className="admin-period-cell">{periodLabel(u.period)}</td>
-            <td>{(u.stats.officeRate * 100).toFixed(1)}%</td>
-            <td>{u.stats.officeDays}日</td>
-            <td>{u.stats.remoteDays}日</td>
-            <td>{u.targetOfficeRate}%</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <Card className="w-full py-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>ユーザー</TableHead>
+            <TableHead>締め日</TableHead>
+            <TableHead>集計期間</TableHead>
+            <TableHead>出社率</TableHead>
+            <TableHead>出社日数</TableHead>
+            <TableHead>在宅日数</TableHead>
+            <TableHead>目標出社率</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {users.map((u) => (
+            <TableRow key={u.userId} onClick={() => onSelectUser(u.userId)} className="cursor-pointer">
+              <TableCell>{u.userId}</TableCell>
+              <TableCell>
+                {closingDayLabel(u.closingDay)}({CLOSING_DAY_SHIFT_LABEL[u.closingDayShift]})
+              </TableCell>
+              <TableCell className="tabular-nums">{periodLabel(u.period)}</TableCell>
+              <TableCell className="tabular-nums">{(u.stats.officeRate * 100).toFixed(1)}%</TableCell>
+              <TableCell className="tabular-nums">{u.stats.officeDays}日</TableCell>
+              <TableCell className="tabular-nums">{u.stats.remoteDays}日</TableCell>
+              <TableCell className="tabular-nums">{u.targetOfficeRate}%</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }
