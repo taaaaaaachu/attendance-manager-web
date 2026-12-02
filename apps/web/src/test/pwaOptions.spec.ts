@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import indexHtml from "../../index.html?raw";
 import { pwaOptions } from "../../pwa.config";
 
 describe("pwaOptions", () => {
@@ -22,6 +23,13 @@ describe("pwaOptions", () => {
 
     const maskable = icons.find((icon) => icon.purpose === "maskable");
     expect(maskable).toBeDefined();
+  });
+
+  it("テーマカラーを manifest と index.html でそろえる", () => {
+    const manifest = pwaOptions.manifest;
+    if (!manifest) throw new Error("manifestが無効化されている");
+
+    expect(indexHtml).toContain(`<meta name="theme-color" content="${manifest.theme_color}" />`);
   });
 
   it("/api/配下はNetworkOnlyでキャッシュしない", () => {

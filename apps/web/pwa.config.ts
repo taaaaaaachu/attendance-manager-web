@@ -20,8 +20,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     scope: "/",
     display: "standalone",
     lang: "ja",
-    theme_color: "#2563eb",
-    background_color: "#f5f6f8",
+    theme_color: "#171717",
+    background_color: "#ffffff",
     icons: [
       { src: "pwa-64x64.png", sizes: "64x64", type: "image/png" },
       { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
