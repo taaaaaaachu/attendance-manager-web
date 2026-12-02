@@ -17,8 +17,9 @@ interface PageHeaderProps {
  */
 export function PageHeader({ title, onPrevMonth, onNextMonth, onToday, children }: PageHeaderProps) {
   return (
-    <header className="border-b bg-background px-3 py-3 sm:px-5 xl:px-8 xl:py-4">
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center gap-2.5 min-[820px]:flex-row xl:max-w-[1400px]">
+    <header className="border-b bg-background">
+      {/* 余白は本文(main)と同じく最大幅の内側に取り、タイトルと本文の左端をそろえる */}
+      <div className="mx-auto flex max-w-[1100px] flex-col items-center gap-2.5 p-3 min-[820px]:flex-row sm:px-5 xl:max-w-[1400px] xl:px-8 xl:py-4">
         <h1 className="text-center text-base font-semibold whitespace-nowrap min-[820px]:flex-1 min-[820px]:text-left xl:text-xl">
           {title}
         </h1>

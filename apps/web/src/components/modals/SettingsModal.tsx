@@ -72,7 +72,11 @@ export function SettingsModal(props: Props) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
-      <DialogContent aria-describedby={undefined} className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
+      {/* 開いた瞬間にスマホのキーボードが出ないよう、入力欄へ自動でフォーカスしない */}
+      <DialogContent
+        aria-describedby={undefined}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>設定</DialogTitle>
         </DialogHeader>

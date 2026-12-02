@@ -40,7 +40,8 @@ export function ExportModal({ defaultStart, defaultEnd, onClose }: Props) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent aria-describedby={undefined}>
+      {/* 開いた瞬間にスマホのキーボードや日付ピッカーが出ないよう、入力欄へ自動でフォーカスしない */}
+      <DialogContent aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>JSONエクスポート</DialogTitle>
         </DialogHeader>

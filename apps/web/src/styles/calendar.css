@@ -20,6 +20,11 @@
   font-family: inherit;
 }
 
+/* 曜日と日付の <abbr title> に付く点線の下線を消す */
+.calendar-panel abbr {
+  text-decoration: none;
+}
+
 .calendar-panel .react-calendar__month-view__weekdays {
   color: var(--muted-foreground);
   font-weight: 500;
