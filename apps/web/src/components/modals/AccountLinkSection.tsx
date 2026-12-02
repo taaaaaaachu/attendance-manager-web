@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ApiError } from "../../api/client";
 import {
   acceptLinkRequest,
@@ -11,6 +13,7 @@ import {
   sendLinkRequest,
 } from "../../api/links";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ItemList, ItemRow, Section } from "./Section";
 
 interface Props {
   /** 連携状態が変わったとき(承認・解除など)に親へ通知し、カレンダー全体を再読み込みさせる */
@@ -51,54 +54,50 @@ export function AccountLinkSection({ onChanged }: Props) {
 
   if (!state) {
     return (
-      <div className="field">
-        <label>アカウント連携</label>
-        <div>読み込み中...</div>
-      </div>
+      <Section title="アカウント連携">
+        <p className="text-sm text-muted-foreground">読み込み中...</p>
+      </Section>
     );
   }
 
   // 連携メンバーとしてログイン中(誰かのカレンダーを共有している)
   if (state.owner) {
     return (
-      <div className="field">
-        <label>アカウント連携</label>
-        <div>
-          現在 <strong>{state.owner}</strong> のカレンダーを共有中です。
+      <Section title="アカウント連携">
+        <p className="text-sm text-muted-foreground">
+          現在 <strong className="break-all text-foreground">{state.owner}</strong> のカレンダーを共有中です。
           <br />
           連携中はこのアカウント自身のデータは表示されません(解除すると元に戻ります)。
-        </div>
-        <div style={{ marginTop: 6 }}>
-          <button
-            type="button"
-            className="danger"
-            disabled={busy}
-            onClick={() => run(() => leaveLink(), true)}
-          >
-            連携を解除する
-          </button>
-        </div>
-        {error && <div className="auth-error">{error}</div>}
-      </div>
+        </p>
+        <Button
+          type="button"
+          variant="destructive"
+          className="self-start"
+          disabled={busy}
+          onClick={() => run(() => leaveLink(), true)}
+        >
+          連携を解除する
+        </Button>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+      </Section>
     );
   }
 
   return (
-    <div className="field">
-      <label>アカウント連携</label>
-      <div style={{ fontSize: "0.85em", marginBottom: 6 }}>
+    <Section title="アカウント連携">
+      <p className="text-sm text-muted-foreground">
         別のメールアドレスをこのカレンダーに招くと、そのアドレスでログインしても同じカレンダーを見られます。
-      </div>
-
-      <div style={{ display: "flex", gap: "6px" }}>
-        <input
+      </p>
+      <div className="flex gap-1.5">
+        <Input
           type="email"
           placeholder="招くメールアドレス"
           value={targetEmail}
           onChange={(e) => setTargetEmail(e.target.value)}
         />
-        <button
+        <Button
           type="button"
+          variant="outline"
           disabled={busy || !targetEmail}
           onClick={() =>
             run(async () => {
@@ -108,68 +107,78 @@ export function AccountLinkSection({ onChanged }: Props) {
           }
         >
           申請する
-        </button>
+        </Button>
       </div>
-
-      {error && <div className="auth-error">{error}</div>}
-
+      {error && <p className="text-sm text-destructive">{error}</p>}
       {state.incoming.length > 0 && (
-        <div style={{ marginTop: 10 }}>
-          <div>受信した連携申請</div>
-          <ul className="date-list">
+        <div className="mt-1">
+          <p className="text-sm">受信した連携申請</p>
+          <ItemList>
             {state.incoming.map((req) => (
-              <li key={req.email}>
+              <ItemRow key={req.email}>
                 {req.email}
-                <span style={{ display: "inline-flex", gap: 4 }}>
-                  <button type="button" disabled={busy} onClick={() => setPendingAccept(req.email)}>
+                <span className="inline-flex shrink-0 gap-1">
+                  <Button type="button" size="xs" disabled={busy} onClick={() => setPendingAccept(req.email)}>
                     承認
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     disabled={busy}
                     onClick={() => run(() => rejectLinkRequest(req.email), false)}
                   >
                     却下
-                  </button>
+                  </Button>
                 </span>
-              </li>
+              </ItemRow>
             ))}
-          </ul>
+          </ItemList>
         </div>
       )}
-
       {state.outgoing.length > 0 && (
-        <div style={{ marginTop: 10 }}>
-          <div>送信した連携申請(承認待ち)</div>
-          <ul className="date-list">
+        <div className="mt-1">
+          <p className="text-sm">送信した連携申請(承認待ち)</p>
+          <ItemList>
             {state.outgoing.map((req) => (
-              <li key={req.email}>
+              <ItemRow key={req.email}>
                 {req.email}
-                <button type="button" disabled={busy} onClick={() => run(() => cancelLinkRequest(req.email), false)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  disabled={busy}
+                  onClick={() => run(() => cancelLinkRequest(req.email), false)}
+                >
                   取消
-                </button>
-              </li>
+                </Button>
+              </ItemRow>
             ))}
-          </ul>
+          </ItemList>
         </div>
       )}
-
       {state.members.length > 0 && (
-        <div style={{ marginTop: 10 }}>
-          <div>このカレンダーを共有中のメンバー</div>
-          <ul className="date-list">
+        <div className="mt-1">
+          <p className="text-sm">このカレンダーを共有中のメンバー</p>
+          <ItemList>
             {state.members.map((member) => (
-              <li key={member}>
+              <ItemRow key={member}>
                 {member}
-                <button type="button" disabled={busy} onClick={() => run(() => removeMember(member), false)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  className="text-destructive"
+                  disabled={busy}
+                  onClick={() => run(() => removeMember(member), false)}
+                >
                   解除
-                </button>
-              </li>
+                </Button>
+              </ItemRow>
             ))}
-          </ul>
+          </ItemList>
         </div>
       )}
-
       {pendingAccept && (
         <ConfirmDialog
           message={`${pendingAccept} のカレンダーを共有します。承認すると、このアカウント自身のデータは連携中は表示されなくなります(解除すると元に戻ります)。よろしいですか?`}
@@ -182,6 +191,6 @@ export function AccountLinkSection({ onChanged }: Props) {
           }}
         />
       )}
-    </div>
+    </Section>
   );
 }

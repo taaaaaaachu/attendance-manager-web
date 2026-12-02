@@ -1,11 +1,19 @@
 import type { UserSettings } from "@attendance/shared";
 import { isBaseHoliday } from "@attendance/shared";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Separator } from "@/components/ui/separator";
 import type { CurrentUser } from "../../api/auth";
 import { AccountLinkSection } from "./AccountLinkSection";
 import { AgentConnectionSection } from "./AgentConnectionSection";
 import { AlertDialog } from "./AlertDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { DATE_INPUT_CLASS, ItemList, ItemRow, Section } from "./Section";
 
 interface Props {
   user: CurrentUser;
@@ -63,161 +71,179 @@ export function SettingsModal(props: Props) {
   };
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>設定</h2>
-
-        <div className="field">
-          <label>ログイン中のID</label>
-          <div>{props.user.userId}</div>
-        </div>
-
-        <AccountLinkSection onChanged={props.onLinkChanged} />
-
-        <AgentConnectionSection />
-
-        <div className="field">
-          <label>目標出社率(%)</label>
-          <input
-            type="number"
-            min={0}
-            max={100}
-            value={targetOfficeRate}
-            onChange={(e) => setTargetOfficeRate(Number(e.target.value))}
-          />
-        </div>
-
-        <div className="field">
-          <label>締め日(0=月末)</label>
-          <input
-            type="number"
-            min={0}
-            max={31}
-            value={closingDay}
-            onChange={(e) => setClosingDay(Number(e.target.value))}
-          />
-        </div>
-
-        <div className="field">
-          <label>締め日が休日の場合</label>
-          <select value={closingDayShift} onChange={(e) => setClosingDayShift(e.target.value as UserSettings["closingDayShift"])}>
-            <option value="none">ずらさない</option>
-            <option value="previous">前営業日にする</option>
-            <option value="next">翌営業日にする</option>
-          </select>
-        </div>
-
-        <div className="field">
-          <label>全員出社日(毎月の日、カンマ区切り 例: 1, 16)</label>
-          <input value={mandatoryDaysText} onChange={(e) => setMandatoryDaysText(e.target.value)} />
-        </div>
-
-        <div className="field">
-          <label>
-            <input
-              type="checkbox"
-              checked={autoFetchHolidays}
-              onChange={(e) => setAutoFetchHolidays(e.target.checked)}
+    <Dialog open onOpenChange={(open) => !open && props.onClose()}>
+      <DialogContent aria-describedby={undefined} className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>設定</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-5">
+          <Section title="ログイン中のID">
+            <p className="text-sm break-all text-muted-foreground">{props.user.userId}</p>
+          </Section>
+          <AccountLinkSection onChanged={props.onLinkChanged} />
+          <AgentConnectionSection />
+          <Separator />
+          <div className="grid gap-1.5">
+            <Label htmlFor="settings-target-rate">目標出社率(%)</Label>
+            <Input
+              id="settings-target-rate"
+              type="number"
+              min={0}
+              max={100}
+              value={targetOfficeRate}
+              onChange={(e) => setTargetOfficeRate(Number(e.target.value))}
             />
-            {" "}祝日を自動取得する
-          </label>
-        </div>
-
-        <div className="field">
-          <button type="button" onClick={props.onFetchHolidays}>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="settings-closing-day">締め日(0=月末)</Label>
+            <Input
+              id="settings-closing-day"
+              type="number"
+              min={0}
+              max={31}
+              value={closingDay}
+              onChange={(e) => setClosingDay(Number(e.target.value))}
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="settings-closing-shift">締め日が休日の場合</Label>
+            <NativeSelect
+              id="settings-closing-shift"
+              className="w-full"
+              value={closingDayShift}
+              onChange={(e) => setClosingDayShift(e.target.value as UserSettings["closingDayShift"])}
+            >
+              <NativeSelectOption value="none">ずらさない</NativeSelectOption>
+              <NativeSelectOption value="previous">前営業日にする</NativeSelectOption>
+              <NativeSelectOption value="next">翌営業日にする</NativeSelectOption>
+            </NativeSelect>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="settings-mandatory-days">全員出社日(毎月の日、カンマ区切り 例: 1, 16)</Label>
+            <Input
+              id="settings-mandatory-days"
+              value={mandatoryDaysText}
+              onChange={(e) => setMandatoryDaysText(e.target.value)}
+            />
+          </div>
+          <Label>
+            <Checkbox checked={autoFetchHolidays} onCheckedChange={(checked) => setAutoFetchHolidays(checked === true)} />
+            祝日を自動取得する
+          </Label>
+          <Button type="button" variant="outline" className="self-start" onClick={props.onFetchHolidays}>
             内閣府から祝日データを取得
-          </button>
+          </Button>
+          <Separator />
+          <Section title="会社休日">
+            <div className="flex gap-1.5">
+              <Input
+                type="date"
+                aria-label="追加する会社休日"
+                className={DATE_INPUT_CLASS}
+                value={newHoliday}
+                onChange={(e) => setNewHoliday(e.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  if (!newHoliday) return;
+                  // もともと休日(土日祝)は会社休日にする意味がない
+                  if (isBaseHoliday(newHoliday, props.holidays)) {
+                    setValidationMessage("もともと休日です");
+                    return;
+                  }
+                  await props.onAddCompanyHoliday(newHoliday);
+                  setNewHoliday("");
+                }}
+              >
+                追加
+              </Button>
+            </div>
+            <ItemList>
+              {props.companyHolidays.map((date) => (
+                <ItemRow key={date}>
+                  {date}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    className="text-destructive"
+                    onClick={() => props.onRemoveCompanyHoliday(date)}
+                  >
+                    削除
+                  </Button>
+                </ItemRow>
+              ))}
+            </ItemList>
+          </Section>
+          <Section title="会社営業日">
+            <div className="flex gap-1.5">
+              <Input
+                type="date"
+                aria-label="追加する会社営業日"
+                className={DATE_INPUT_CLASS}
+                value={newWorkingDay}
+                onChange={(e) => setNewWorkingDay(e.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  if (!newWorkingDay) return;
+                  // もともと平日は会社営業日にする意味がない
+                  if (!isBaseHoliday(newWorkingDay, props.holidays)) {
+                    setValidationMessage("もともと平日です");
+                    return;
+                  }
+                  await props.onAddCompanyWorkingDay(newWorkingDay);
+                  setNewWorkingDay("");
+                }}
+              >
+                追加
+              </Button>
+            </div>
+            <ItemList>
+              {props.companyWorkingDays.map((date) => (
+                <ItemRow key={date}>
+                  {date}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    className="text-destructive"
+                    onClick={() => props.onRemoveCompanyWorkingDay(date)}
+                  >
+                    削除
+                  </Button>
+                </ItemRow>
+              ))}
+            </ItemList>
+          </Section>
+          <Separator />
+          <Section title="データのリセット">
+            <div className="flex flex-wrap gap-1.5">
+              <Button type="button" variant="destructive" onClick={() => setPendingReset("period")}>
+                この期間をリセット
+              </Button>
+              <Button type="button" variant="destructive" onClick={() => setPendingReset("all")}>
+                全データをリセット
+              </Button>
+            </div>
+          </Section>
         </div>
-
-        <div className="field">
-          <label>会社休日</label>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <input type="date" value={newHoliday} onChange={(e) => setNewHoliday(e.target.value)} />
-            <button
-              type="button"
-              onClick={async () => {
-                if (!newHoliday) return;
-                // もともと休日(土日祝)は会社休日にする意味がない
-                if (isBaseHoliday(newHoliday, props.holidays)) {
-                  setValidationMessage("もともと休日です");
-                  return;
-                }
-                await props.onAddCompanyHoliday(newHoliday);
-                setNewHoliday("");
-              }}
-            >
-              追加
-            </button>
-          </div>
-          <ul className="date-list">
-            {props.companyHolidays.map((date) => (
-              <li key={date}>
-                {date}
-                <button type="button" onClick={() => props.onRemoveCompanyHoliday(date)}>
-                  削除
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="field">
-          <label>会社営業日</label>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <input type="date" value={newWorkingDay} onChange={(e) => setNewWorkingDay(e.target.value)} />
-            <button
-              type="button"
-              onClick={async () => {
-                if (!newWorkingDay) return;
-                // もともと平日は会社営業日にする意味がない
-                if (!isBaseHoliday(newWorkingDay, props.holidays)) {
-                  setValidationMessage("もともと平日です");
-                  return;
-                }
-                await props.onAddCompanyWorkingDay(newWorkingDay);
-                setNewWorkingDay("");
-              }}
-            >
-              追加
-            </button>
-          </div>
-          <ul className="date-list">
-            {props.companyWorkingDays.map((date) => (
-              <li key={date}>
-                {date}
-                <button type="button" onClick={() => props.onRemoveCompanyWorkingDay(date)}>
-                  削除
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="field">
-          <label>データのリセット</label>
-          <div style={{ display: "flex", gap: "6px" }}>
-            <button type="button" className="danger" onClick={() => setPendingReset("period")}>
-              この期間をリセット
-            </button>
-            <button type="button" className="danger" onClick={() => setPendingReset("all")}>
-              全データをリセット
-            </button>
-          </div>
-        </div>
-
-        <div className="modal-actions">
-          <button type="button" className="danger" onClick={props.onLogout}>
+        <DialogFooter>
+          <Button type="button" variant="destructive" className="sm:mr-auto" onClick={props.onLogout}>
             ログアウト
-          </button>
-          <button type="button" onClick={props.onClose}>
+          </Button>
+          <Button type="button" variant="outline" onClick={props.onClose}>
             キャンセル
-          </button>
-          <button type="button" className="primary" onClick={handleSave} disabled={saving}>
+          </Button>
+          <Button type="button" onClick={handleSave} disabled={saving}>
             {saving ? "保存中..." : "保存"}
-          </button>
-        </div>
-      </div>
-
+          </Button>
+        </DialogFooter>
+      </DialogContent>
       {validationMessage && (
         <AlertDialog message={validationMessage} onClose={() => setValidationMessage(null)} />
       )}
@@ -242,6 +268,6 @@ export function SettingsModal(props: Props) {
           }}
         />
       )}
-    </div>
+    </Dialog>
   );
 }

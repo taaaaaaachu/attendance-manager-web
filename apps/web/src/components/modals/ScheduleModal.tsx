@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 interface Props {
   onClose: () => void;
@@ -42,42 +46,38 @@ export function ScheduleModal({ onClose, onApply }: Props) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>定期在宅日の設定</h2>
-        <div className="field">
-          <label>在宅にする曜日を選択してください</label>
-          <div className="weekday-picker">
-            {WEEKDAYS.map((w) => (
-              <label key={w.value}>
-                <input type="checkbox" checked={selected.has(w.value)} onChange={() => toggle(w.value)} />
-                {w.label}
-              </label>
-            ))}
-          </div>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>定期在宅日の設定</DialogTitle>
+          <DialogDescription>在宅にする曜日を選択してください</DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-wrap gap-1.5">
+          {WEEKDAYS.map((w) => (
+            <Label key={w.value} className="rounded-lg border px-2.5 py-1.5">
+              <Checkbox checked={selected.has(w.value)} onCheckedChange={() => toggle(w.value)} />
+              {w.label}
+            </Label>
+          ))}
         </div>
-
         {warning && (
-          <p className="auth-error">
-            この設定を適用すると目標出社率を下回ります。それでも適用しますか?
-          </p>
+          <p className="text-sm text-destructive">この設定を適用すると目標出社率を下回ります。それでも適用しますか?</p>
         )}
-
-        <div className="modal-actions">
-          <button type="button" onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
             キャンセル
-          </button>
+          </Button>
           {warning ? (
-            <button type="button" className="danger" disabled={submitting} onClick={() => handleApply(true)}>
+            <Button type="button" variant="destructive" disabled={submitting} onClick={() => handleApply(true)}>
               強制適用
-            </button>
+            </Button>
           ) : (
-            <button type="button" className="primary" disabled={submitting} onClick={() => handleApply(false)}>
+            <Button type="button" disabled={submitting} onClick={() => handleApply(false)}>
               適用
-            </button>
+            </Button>
           )}
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

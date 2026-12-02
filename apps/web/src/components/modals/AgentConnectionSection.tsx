@@ -5,8 +5,14 @@ import {
   listAgentConnections,
   revokeAgentConnection,
 } from "../../api/agentConnections";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ApiError } from "../../api/client";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ItemList, ItemRow, Section } from "./Section";
+
+const CODE_CLASS = "rounded bg-muted px-1 py-0.5 font-mono text-xs break-all";
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString("ja-JP");
 
@@ -54,23 +60,22 @@ export function AgentConnectionSection() {
   };
 
   return (
-    <div className="field">
-      <label>エージェント接続</label>
-      <div style={{ fontSize: "0.85em", marginBottom: 6 }}>
-        AIエージェントが MCP(<code>{`${window.location.origin}/mcp`}</code>)でこのカレンダーを操作できます。
+    <Section title="エージェント接続">
+      <p className="text-sm text-muted-foreground">
+        AIエージェントが MCP(<code className={CODE_CLASS}>{`${window.location.origin}/mcp`}</code>)でこのカレンダーを操作できます。
         OAuth に対応したエージェントはこの URL を登録するだけで、許可画面から接続できます。対応していなければ、ここでトークンを発行してください。
-      </div>
-
-      <div style={{ display: "flex", gap: "6px" }}>
-        <input
+      </p>
+      <div className="flex gap-1.5">
+        <Input
           type="text"
           placeholder="接続の名前(例: dots)"
           maxLength={50}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <button
+        <Button
           type="button"
+          variant="outline"
           disabled={busy || !name.trim()}
           onClick={() =>
             run(async () => {
@@ -82,48 +87,61 @@ export function AgentConnectionSection() {
           }
         >
           トークンを発行
-        </button>
+        </Button>
       </div>
-
       {issuedToken && (
-        <div style={{ marginTop: 8 }}>
-          <div style={{ fontSize: "0.85em" }}>
-            このトークンは今しか表示されません。エージェントの設定に <code>Authorization: Bearer …</code> として登録してください。
-          </div>
-          <div style={{ display: "flex", gap: "6px", marginTop: 4 }}>
-            <input type="text" readOnly value={issuedToken} aria-label="発行したトークン" onFocus={(e) => e.target.select()} />
-            <button type="button" onClick={copyToken}>
-              {copied ? "コピーしました" : "コピー"}
-            </button>
-          </div>
-        </div>
+        <Alert>
+          <AlertDescription className="flex flex-col gap-1.5">
+            <span>
+              このトークンは今しか表示されません。エージェントの設定に{" "}
+              <code className={CODE_CLASS}>Authorization: Bearer …</code> として登録してください。
+            </span>
+            <span className="flex gap-1.5">
+              <Input
+                type="text"
+                readOnly
+                value={issuedToken}
+                aria-label="発行したトークン"
+                className="font-mono"
+                onFocus={(e) => e.target.select()}
+              />
+              <Button type="button" variant="outline" onClick={copyToken}>
+                {copied ? "コピーしました" : "コピー"}
+              </Button>
+            </span>
+          </AlertDescription>
+        </Alert>
       )}
-
-      {error && <div className="auth-error">{error}</div>}
-
+      {error && <p className="text-sm text-destructive">{error}</p>}
       {connections === null ? (
-        <div>読み込み中...</div>
+        <p className="text-sm text-muted-foreground">読み込み中...</p>
       ) : connections.length === 0 ? (
-        <div style={{ fontSize: "0.85em", marginTop: 6 }}>接続はありません</div>
+        <p className="text-sm text-muted-foreground">接続はありません</p>
       ) : (
-        <ul className="date-list">
+        <ItemList>
           {connections.map((c) => (
-            <li key={c.id}>
+            <ItemRow key={c.id}>
               <span>
                 {c.name}
-                <span style={{ fontSize: "0.8em", opacity: 0.7 }}>
+                <span className="text-xs text-muted-foreground">
                   {" "}
                   ({c.origin}・作成 {formatDate(c.createdAt)}・最終利用 {formatDate(c.lastUsedAt)})
                 </span>
               </span>
-              <button type="button" disabled={busy} onClick={() => setPendingRevoke(c)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                className="text-destructive"
+                disabled={busy}
+                onClick={() => setPendingRevoke(c)}
+              >
                 取り消し
-              </button>
-            </li>
+              </Button>
+            </ItemRow>
           ))}
-        </ul>
+        </ItemList>
       )}
-
       {pendingRevoke && (
         <ConfirmDialog
           message={`「${pendingRevoke.name}」の接続を取り消します。このエージェントはカレンダーを操作できなくなります。よろしいですか?`}
@@ -136,6 +154,6 @@ export function AgentConnectionSection() {
           }}
         />
       )}
-    </div>
+    </Section>
   );
 }

@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+
 interface Props {
   message: string;
   confirmLabel?: string;
@@ -8,18 +11,19 @@ interface Props {
 
 export function ConfirmDialog({ message, confirmLabel = "OK", cancelLabel = "キャンセル", onConfirm, onCancel }: Props) {
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <p>{message}</p>
-        <div className="modal-actions">
-          <button type="button" onClick={onCancel}>
+    <Dialog open onOpenChange={(open) => !open && onCancel()}>
+      <DialogContent showCloseButton={false}>
+        <DialogTitle>確認</DialogTitle>
+        <DialogDescription className="text-foreground">{message}</DialogDescription>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button type="button" className="primary" onClick={onConfirm}>
+          </Button>
+          <Button type="button" onClick={onConfirm}>
             {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,5 +1,5 @@
 import type { UserSettings } from "@attendance/shared";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SettingsModal } from "./SettingsModal";
 
@@ -54,23 +54,19 @@ function renderModal(overrides: Partial<Parameters<typeof SettingsModal>[0]> = {
   return { ...utils, onAddCompanyHoliday, onAddCompanyWorkingDay };
 }
 
-/** 指定ラベルのフィールド内にある日付入力と追加ボタンを取得する。 */
-function getFieldControls(container: HTMLElement, label: string) {
-  const field = Array.from(container.querySelectorAll(".field")).find(
-    (el) => el.querySelector("label")?.textContent === label,
-  ) as HTMLElement;
-  expect(field).toBeDefined();
+/** 指定した見出しのまとまり(region)内にある日付入力と追加ボタンを取得する。 */
+function getFieldControls(label: string) {
+  const field = screen.getByRole("region", { name: label });
   const input = field.querySelector('input[type="date"]') as HTMLInputElement;
-  const addButton = Array.from(field.querySelectorAll("button")).find(
-    (b) => b.textContent === "追加",
-  ) as HTMLButtonElement;
+  expect(input).not.toBeNull();
+  const addButton = within(field).getByRole("button", { name: "追加" });
   return { input, addButton };
 }
 
 describe("SettingsModal 会社休日・会社営業日のバリデーション", () => {
   it("もともと休日(土曜)を会社休日に追加しようとすると「もともと休日です」を表示して追加しない", () => {
-    const { container, onAddCompanyHoliday } = renderModal();
-    const { input, addButton } = getFieldControls(container, "会社休日");
+    const { onAddCompanyHoliday } = renderModal();
+    const { input, addButton } = getFieldControls("会社休日");
 
     fireEvent.change(input, { target: { value: "2026-02-14" } }); // 土曜
     fireEvent.click(addButton);
@@ -80,8 +76,8 @@ describe("SettingsModal 会社休日・会社営業日のバリデーション",
   });
 
   it("もともと休日(祝日)を会社休日に追加しようとすると「もともと休日です」を表示して追加しない", () => {
-    const { container, onAddCompanyHoliday } = renderModal();
-    const { input, addButton } = getFieldControls(container, "会社休日");
+    const { onAddCompanyHoliday } = renderModal();
+    const { input, addButton } = getFieldControls("会社休日");
 
     fireEvent.change(input, { target: { value: "2026-02-11" } }); // 祝日(水曜)
     fireEvent.click(addButton);
@@ -91,8 +87,8 @@ describe("SettingsModal 会社休日・会社営業日のバリデーション",
   });
 
   it("平日は会社休日に追加できる", () => {
-    const { container, onAddCompanyHoliday } = renderModal();
-    const { input, addButton } = getFieldControls(container, "会社休日");
+    const { onAddCompanyHoliday } = renderModal();
+    const { input, addButton } = getFieldControls("会社休日");
 
     fireEvent.change(input, { target: { value: "2026-02-16" } }); // 月曜
     fireEvent.click(addButton);
@@ -102,8 +98,8 @@ describe("SettingsModal 会社休日・会社営業日のバリデーション",
   });
 
   it("もともと平日を会社営業日に追加しようとすると「もともと平日です」を表示して追加しない", () => {
-    const { container, onAddCompanyWorkingDay } = renderModal();
-    const { input, addButton } = getFieldControls(container, "会社営業日");
+    const { onAddCompanyWorkingDay } = renderModal();
+    const { input, addButton } = getFieldControls("会社営業日");
 
     fireEvent.change(input, { target: { value: "2026-02-16" } }); // 月曜
     fireEvent.click(addButton);
@@ -113,8 +109,8 @@ describe("SettingsModal 会社休日・会社営業日のバリデーション",
   });
 
   it("土日祝は会社営業日に追加できる", () => {
-    const { container, onAddCompanyWorkingDay } = renderModal();
-    const { input, addButton } = getFieldControls(container, "会社営業日");
+    const { onAddCompanyWorkingDay } = renderModal();
+    const { input, addButton } = getFieldControls("会社営業日");
 
     fireEvent.change(input, { target: { value: "2026-02-11" } }); // 祝日(水曜)
     fireEvent.click(addButton);
