@@ -17,6 +17,9 @@ import { fetchHolidaysFromCabinetOffice, getHolidays } from "./api/holidays";
 import { deleteAttendance, getPeriod, getRecords, getStats, setAttendance } from "./api/records";
 import { applySchedule } from "./api/schedule";
 import { getSettings, updateSettings } from "./api/settings";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { AuthMessage, PageStatus } from "./components/AuthMessage";
 import { CalendarPanel } from "./components/CalendarPanel";
 import { ContextMenu } from "./components/ContextMenu";
 import { Header } from "./components/Header";
@@ -164,28 +167,25 @@ export default function App() {
   };
 
   if (authLoading) {
-    return <p style={{ padding: 24 }}>読み込み中...</p>;
+    return <PageStatus>読み込み中...</PageStatus>;
   }
 
   if (!user && reauthenticating) {
-    return <p style={{ padding: 24 }}>再ログイン中…</p>;
+    return <PageStatus>再ログイン中…</PageStatus>;
   }
 
   if (!user) {
     // 通常はここに来ない(認証切れはapiFetchがAccess再認証へ遷移させる)。
     // 自動復帰が抑止されている間などのフォールバック画面。
     return (
-      <div className="auth-page">
-        <div className="auth-form">
-          <h1>認証情報を取得できませんでした</h1>
-          <p className="auth-error">
-            Cloudflareの認証が切れている可能性があります。ページを再読み込みしてください。
-          </p>
-          <button type="button" onClick={reauthenticate}>
-            再読み込み
-          </button>
-        </div>
-      </div>
+      <AuthMessage
+        title="認証情報を取得できませんでした"
+        message="Cloudflareの認証が切れている可能性があります。ページを再読み込みしてください。"
+      >
+        <Button type="button" onClick={reauthenticate}>
+          再読み込み
+        </Button>
+      </AuthMessage>
     );
   }
 
@@ -202,11 +202,13 @@ export default function App() {
         settingsBadge={user.incomingRequestCount > 0}
       />
 
-      <main className="app-main">
+      <main className="mx-auto flex max-w-[1100px] flex-col items-center gap-3 p-3 sm:gap-5 sm:p-5 xl:max-w-[1400px] xl:gap-8 xl:p-8">
         {user.linkedTo && (
-          <div className="link-banner">
-            {user.linkedTo} のカレンダーを共有表示中です(あなた自身のデータは連携中は表示されません)。
-          </div>
+          <Alert>
+            <AlertDescription className="text-center">
+              {user.linkedTo} のカレンダーを共有表示中です(あなた自身のデータは連携中は表示されません)。
+            </AlertDescription>
+          </Alert>
         )}
         <StatsPanel stats={stats} />
         {period && (

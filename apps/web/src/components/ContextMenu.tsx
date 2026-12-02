@@ -1,5 +1,6 @@
 import type { AttendanceStatus } from "@attendance/shared";
 import { useEffect, useRef, useState } from "react";
+import { Separator } from "@/components/ui/separator";
 import { STATUS_EMOJI } from "../utils/calendarUtils";
 
 export type ContextMenuAction =
@@ -29,6 +30,9 @@ const STATUS_OPTIONS: { status: AttendanceStatus | "clear"; label: string }[] = 
 ];
 
 const VIEWPORT_MARGIN = 8;
+
+const ITEM_CLASS =
+  "flex w-full items-center rounded-md px-2 py-1.5 text-left text-sm outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent disabled:pointer-events-none disabled:opacity-50";
 
 export function ContextMenu({
   x,
@@ -70,7 +74,8 @@ export function ContextMenu({
   return (
     <div
       ref={menuRef}
-      className="context-menu"
+      role="menu"
+      className="fixed z-50 max-w-[calc(100vw-16px)] min-w-40 rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10"
       style={{ left: position.left, top: position.top }}
       onClick={(e) => e.stopPropagation()}
     >
@@ -78,19 +83,21 @@ export function ContextMenu({
         <button
           key={option.status}
           type="button"
+          role="menuitem"
+          className={ITEM_CLASS}
           disabled={isHoliday && option.status !== "clear"}
           onClick={() => onSelect(option.status)}
         >
           {option.label}
         </button>
       ))}
-      <hr className="context-menu-separator" />
+      <Separator className="my-1" />
       {isBaseHoliday ? (
-        <button type="button" onClick={() => onSelect("toggleCompanyWorkingDay")}>
+        <button type="button" role="menuitem" className={ITEM_CLASS} onClick={() => onSelect("toggleCompanyWorkingDay")}>
           {isCompanyWorkingDay ? "会社営業日を解除" : "会社営業日にする"}
         </button>
       ) : (
-        <button type="button" onClick={() => onSelect("toggleCompanyHoliday")}>
+        <button type="button" role="menuitem" className={ITEM_CLASS} onClick={() => onSelect("toggleCompanyHoliday")}>
           {isCompanyHoliday ? "会社休日を解除" : "会社休日にする"}
         </button>
       )}

@@ -62,7 +62,7 @@ describe("ContextMenu", () => {
   it("画面右端に近い位置で開いた場合、メニュー全体が画面内に収まるよう左位置を補正する", () => {
     renderMenu({ x: 390, y: 10 });
 
-    const menu = screen.getByText("🏢 出社").closest(".context-menu") as HTMLElement;
+    const menu = screen.getByText("🏢 出社").closest('[role="menu"]') as HTMLElement;
     // left = min(390, innerWidth(400) - width(200) - margin(8)) = 192
     expect(menu.style.left).toBe("192px");
   });
@@ -70,7 +70,7 @@ describe("ContextMenu", () => {
   it("画面下端に近い位置で開いた場合、上方向に収まるよう補正する", () => {
     renderMenu({ x: 10, y: 790 });
 
-    const menu = screen.getByText("🏢 出社").closest(".context-menu") as HTMLElement;
+    const menu = screen.getByText("🏢 出社").closest('[role="menu"]') as HTMLElement;
     // top = min(790, innerHeight(800) - height(150) - margin(8)) = 642
     expect(menu.style.top).toBe("642px");
   });
@@ -78,7 +78,7 @@ describe("ContextMenu", () => {
   it("十分な余白がある位置ではクリック座標をそのまま使う", () => {
     renderMenu({ x: 50, y: 50 });
 
-    const menu = screen.getByText("🏢 出社").closest(".context-menu") as HTMLElement;
+    const menu = screen.getByText("🏢 出社").closest('[role="menu"]') as HTMLElement;
     expect(menu.style.left).toBe("50px");
     expect(menu.style.top).toBe("50px");
   });
