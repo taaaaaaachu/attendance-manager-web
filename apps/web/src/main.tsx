@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import AdminApp from "./AdminApp";
 import App from "./App";
+import "./index.css";
 import "./styles/base.css";
 import "./styles/layout.css";
 import "./styles/modals.css";
