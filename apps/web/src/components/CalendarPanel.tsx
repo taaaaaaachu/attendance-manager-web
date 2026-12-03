@@ -140,8 +140,6 @@ export function CalendarPanel({
             activeStartDate={month}
             value={null}
             showNavigation={false}
-            // 月によって5週と6週があり、2ヶ月を並べると高さがずれるため、常に6週分を出す
-            showFixedNumberOfWeeks
             locale="ja-JP"
             calendarType="gregory"
             tileClassName={({ date }) =>
