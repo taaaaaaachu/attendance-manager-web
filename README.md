@@ -22,6 +22,7 @@
 - **Cloudflare Access**: 認証層。Accessで認証されたメールアドレスがそのままアプリのユーザーIDになる
 - **Cloudflare D1**: データストア(全テーブルのER図は [docs/db-schema.md](docs/db-schema.md) を参照)
 - **React 19 + Vite**: フロントエンド(`apps/web`)
+- **Tailwind CSS v4 + shadcn/ui**: UI部品と見た目(radix-nova・neutral。部品は `apps/web/src/components/ui/` に生成され、カレンダーは `react-calendar` を `apps/web/src/styles/calendar.css` で見た目だけ合わせている)
 - **TypeScript**: 期間計算・営業日判定・統計計算ロジック(`packages/shared`)、デスクトップ版のRust実装を参照して独自に実装
 
 pnpm workspaceによるモノレポ構成。
@@ -35,7 +36,7 @@ attendance-manager-web/
 
 ## 前提条件
 
-[mise](https://mise.jdx.dev/) でNode.js/pnpmを管理する(版は `mise.toml`)。Node 25以降はcorepackが同梱されないため、pnpmもmiseで入れる。pnpmの版はルートの `package.json` の `packageManager` と揃えること(CIは `packageManager` を読む)。
+[mise](https://mise.jdx.dev/) でNode.js/pnpmを管理する(バージョンは `mise.toml`)。Node 25以降はcorepackが同梱されないため、pnpmもmiseで入れる。pnpmのバージョンはルートの `package.json` の `packageManager` と揃えること(CIは `packageManager` を読む)。
 
 ```bash
 mise install
@@ -133,15 +134,16 @@ cd workers/api && pnpm test
 
    ```bash
    cd apps/web && pnpm build
-   cd ../../workers/api && pnpm deploy
+   cd ../../workers/api && pnpm run deploy
    ```
 
+   `pnpm deploy` はpnpm組み込みのコマンドになるため、`pnpm run deploy` と書くこと。
    `wrangler.jsonc` の `routes` の `pattern` と `ACCESS_TEAM_DOMAIN` はプレースホルダー(`example.com` 等)。
    手元からデプロイする場合は、これらを自分の値に書き換えてから実行すること。
 
 ## CI/CD(GitHub Actions)
 
-`.github/workflows/ci.yml` が、すべてのpush/PRで各パッケージの型チェック・テスト・ビルドを行い、
+`.github/workflows/ci.yml` が、PRとmainへのpushで各パッケージのlint・型チェック・テスト・ビルドを行い、
 mainへのpushではテスト成功後に本番D1へのマイグレーション適用とデプロイまで行う(push = 本番反映)。
 デプロイジョブは `production` 環境で実行される。
 
@@ -164,7 +166,7 @@ mainへのpushではテスト成功後に本番D1へのマイグレーション�
   `/api/*` のレスポンス(勤怠データ等)は一切キャッシュしない(常にネットワークから最新データを
   取得する、`apps/web/pwa.config.ts` の `workbox.runtimeCaching` で `NetworkOnly` を明示)。
   オフライン時はSPAシェルは表示されるが、データの取得・更新はできない。
-- **自動更新**: 新バージョンをデプロイすると、ユーザー操作なしで自動的に最新版に切り替わる
+- **自動更新**: 新バージョンをデプロイすると、ユーザー操作なしで自動的に最新バージョンに切り替わる
   (`registerType: "autoUpdate"` + `main.tsx` での `registerSW({ immediate: true })` の組み合わせ。
   詳細は `apps/web/pwa.config.ts` のコメント参照)。1時間毎に更新チェックのpollingも行う。
 - **アイコンの再生成**: `apps/web/public/logo.svg` を編集後、以下を実行すると各サイズのPNG/ICOが
