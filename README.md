@@ -1,7 +1,6 @@
-# Attendance Manager Web版
+# Attendance Manager Web
 
-出社・在宅管理アプリのWeb版。attendance-manager(Tauriデスクトップアプリ)とは
-**完全に独立した別プロダクト**として、Cloudflare Workers上で動作する。デスクトップ版とのデータ連携は行わない。
+出社・在宅管理アプリ。Cloudflare Workers上で動作する。
 
 ## 主な機能
 
@@ -23,7 +22,7 @@
 - **Cloudflare D1**: データストア(全テーブルのER図は [docs/db-schema.md](docs/db-schema.md) を参照)
 - **React 19 + Vite**: フロントエンド(`apps/web`)
 - **Tailwind CSS v4 + shadcn/ui**: UI部品と見た目(radix-nova・neutral。部品は `apps/web/src/components/ui/` に生成され、カレンダーは `react-calendar` を `apps/web/src/styles/calendar.css` で見た目だけ合わせている)
-- **TypeScript**: 期間計算・営業日判定・統計計算ロジック(`packages/shared`)、デスクトップ版のRust実装を参照して独自に実装
+- **TypeScript**: 期間計算・営業日判定・統計計算ロジック(`packages/shared`)
 
 pnpm workspaceによるモノレポ構成。
 
