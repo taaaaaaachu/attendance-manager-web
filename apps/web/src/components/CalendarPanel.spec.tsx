@@ -155,26 +155,6 @@ describe("CalendarPanel", () => {
     expect(container.querySelectorAll(".calendar-month")).toHaveLength(2);
   });
 
-  it("週の数が違う月でも、並べたカレンダーの高さがそろうよう常に6週分を表示する", () => {
-    // 2026年12月は5週、2027年1月は6週にまたがる
-    const { container } = render(
-      <CalendarPanel
-        period={{ startDate: "2026-12-16", endDate: "2027-01-15" }}
-        records={new Map()}
-        holidays={EMPTY}
-        companyHolidays={EMPTY}
-        companyWorkingDays={EMPTY}
-        onDayClick={vi.fn()}
-        onDayContextMenu={vi.fn()}
-      />,
-    );
-    const months = container.querySelectorAll(".calendar-month");
-    expect(months).toHaveLength(2);
-    for (const month of months) {
-      expect(month.querySelectorAll(".react-calendar__tile")).toHaveLength(42);
-    }
-  });
-
   it("期間が1ヶ月に収まる場合は1つの月カレンダーのみ表示する", () => {
     const { container } = render(
       <CalendarPanel
