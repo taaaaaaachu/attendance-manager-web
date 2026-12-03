@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAdminAgentConnections, revokeAdminAgentConnection } from "../../api/admin";
 import type { AgentConnection } from "../../api/agentConnections";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError } from "../../api/client";
 import { ConfirmDialog } from "../modals/ConfirmDialog";
 
@@ -45,42 +48,46 @@ export function AdminAgentConnectionTable({ refreshKey }: Props) {
   };
 
   return (
-    <section style={{ marginTop: 32 }}>
-      <h2>エージェント接続</h2>
-      {error && <p className="auth-error">{error}</p>}
+    <section className="mt-6 flex w-full flex-col gap-3">
+      <h2 className="text-lg font-semibold">エージェント接続</h2>
+      {error && <p className="text-sm text-destructive">{error}</p>}
       {connections === null ? (
-        <p>読み込み中...</p>
+        <p className="text-sm text-muted-foreground">読み込み中...</p>
       ) : connections.length === 0 ? (
-        <p>接続はありません。</p>
+        <p className="text-sm text-muted-foreground">接続はありません。</p>
       ) : (
-        <table className="admin-user-table">
-          <thead>
-            <tr>
-              <th>発行者</th>
-              <th>名前</th>
-              <th>接続元</th>
-              <th>作成日</th>
-              <th>最終利用日</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {connections.map((c) => (
-              <tr key={c.id}>
-                <td>{c.userEmail}</td>
-                <td>{c.name}</td>
-                <td>{c.origin}</td>
-                <td>{formatDate(c.createdAt)}</td>
-                <td>{formatDate(c.lastUsedAt)}</td>
-                <td>
-                  <button type="button" className="danger-button" onClick={() => setPendingRevoke(c)}>
-                    取り消し
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Card className="w-full py-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>発行者</TableHead>
+                <TableHead>名前</TableHead>
+                <TableHead>接続元</TableHead>
+                <TableHead>作成日</TableHead>
+                <TableHead>最終利用日</TableHead>
+                <TableHead>
+                  <span className="sr-only">操作</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {connections.map((c) => (
+                <TableRow key={c.id}>
+                  <TableCell>{c.userEmail}</TableCell>
+                  <TableCell>{c.name}</TableCell>
+                  <TableCell>{c.origin}</TableCell>
+                  <TableCell className="tabular-nums">{formatDate(c.createdAt)}</TableCell>
+                  <TableCell className="tabular-nums">{formatDate(c.lastUsedAt)}</TableCell>
+                  <TableCell className="text-right">
+                    <Button type="button" variant="destructive" size="sm" onClick={() => setPendingRevoke(c)}>
+                      取り消し
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
       {pendingRevoke && (
         <ConfirmDialog

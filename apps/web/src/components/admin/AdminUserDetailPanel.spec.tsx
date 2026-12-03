@@ -51,7 +51,7 @@ describe("AdminUserDetailPanel", () => {
     render(<AdminUserDetailPanel detail={DETAIL} holidays={new Set()} onClose={vi.fn()} onDelete={vi.fn()} />);
 
     const openDeleteButton = screen.getByText("このユーザーを削除");
-    expect(openDeleteButton).toHaveClass("danger-button");
+    expect(openDeleteButton).toHaveAttribute("data-variant", "destructive");
     fireEvent.click(openDeleteButton);
     const confirmButton = screen.getByText("完全に削除する");
     expect(confirmButton).toBeDisabled();

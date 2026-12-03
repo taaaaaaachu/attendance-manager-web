@@ -78,17 +78,19 @@ function page(title: string, body: unknown) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${title} - 出社・在宅管理</title>
         <style>
-          body { font-family: system-ui, sans-serif; background: #f5f6f8; color: #1f2937; margin: 0; padding: 16px; }
-          main { max-width: 480px; margin: 40px auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.08); }
-          h1 { font-size: 1.25rem; margin-top: 0; }
-          .error { color: #b91c1c; background: #fef2f2; padding: 12px; border-radius: 8px; }
+          /* 色は apps/web(shadcn/ui の neutral)のトークンにそろえる */
+          body { font-family: system-ui, sans-serif; background: oklch(1 0 0); color: oklch(0.145 0 0); margin: 0; padding: 16px; }
+          main { max-width: 480px; margin: 40px auto; background: oklch(1 0 0); border-radius: 14px; padding: 24px; box-shadow: 0 0 0 1px oklch(0.145 0 0 / 0.1); }
+          h1 { font-size: 1.25rem; font-weight: 600; margin-top: 0; }
+          p { color: oklch(0.556 0 0); }
+          .error { color: oklch(0.577 0.245 27.325); background: oklch(0.577 0.245 27.325 / 0.08); padding: 12px; border-radius: 10px; }
           dt { font-weight: 600; margin-top: 12px; }
           dd { margin: 4px 0 0; word-break: break-all; }
           label { display: block; margin-top: 16px; font-weight: 600; }
-          input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; font-size: 1rem; }
+          input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; font-size: 1rem; border: 1px solid oklch(0.922 0 0); border-radius: 8px; }
           .actions { display: flex; gap: 12px; margin-top: 24px; }
-          button { flex: 1; padding: 10px; font-size: 1rem; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
-          button[value="allow"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+          button { flex: 1; padding: 10px; font-size: 1rem; border-radius: 8px; border: 1px solid oklch(0.922 0 0); background: oklch(1 0 0); color: inherit; cursor: pointer; }
+          button[value="allow"] { background: oklch(0.205 0 0); border-color: oklch(0.205 0 0); color: oklch(0.985 0 0); }
         </style>
       </head>
       <body>

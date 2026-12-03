@@ -1,5 +1,5 @@
 import type { AdminUserDetail } from "@attendance/shared";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAdminUserDetail } from "./api/admin";
@@ -52,7 +52,11 @@ describe("AdminApp のユーザー詳細", () => {
     await first("期間1");
     expect(screen.getByTestId("detail").textContent).toBe("期間1");
 
-    await userEvent.click(screen.getByRole("button", { name: "翌期間 →" }));
+    // 詳細の Dialog が開いている間、背後のヘッダーは aria-hidden で操作できない。期間が変わったときの
+    // 挙動を確かめるため、隠れたボタンに直接クリックを送る
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "翌期間 →", hidden: true }));
+    });
     expect(screen.getByTestId("detail").textContent).toBe("未取得");
 
     await second("期間2");

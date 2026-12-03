@@ -5,9 +5,15 @@ import type { CurrentUser } from "./api/auth";
 import { fetchCurrentUser, reauthenticate } from "./api/auth";
 import { ApiError, AuthRedirectingError } from "./api/client";
 import { getHolidays } from "./api/holidays";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { AdminAgentConnectionTable } from "./components/admin/AdminAgentConnectionTable";
 import { AdminUserDetailPanel } from "./components/admin/AdminUserDetailPanel";
 import { AdminUserTable } from "./components/admin/AdminUserTable";
+import { AuthMessage, PageStatus } from "./components/AuthMessage";
+import { PageHeader } from "./components/Header";
 import { AlertDialog } from "./components/modals/AlertDialog";
 import { filterUsersBelowRate } from "./utils/adminUtils";
 
@@ -98,38 +104,33 @@ export default function AdminApp() {
   };
 
   if (authLoading) {
-    return <p style={{ padding: 24 }}>読み込み中...</p>;
+    return <PageStatus>読み込み中...</PageStatus>;
   }
 
   if (!user && reauthenticating) {
-    return <p style={{ padding: 24 }}>再ログイン中…</p>;
+    return <PageStatus>再ログイン中…</PageStatus>;
   }
 
   if (!user) {
     return (
-      <div className="auth-page">
-        <div className="auth-form">
-          <h1>認証情報を取得できませんでした</h1>
-          <p className="auth-error">
-            Cloudflareの認証が切れている可能性があります。ページを再読み込みしてください。
-          </p>
-          <button type="button" onClick={reauthenticate}>
-            再読み込み
-          </button>
-        </div>
-      </div>
+      <AuthMessage
+        title="認証情報を取得できませんでした"
+        message="Cloudflareの認証が切れている可能性があります。ページを再読み込みしてください。"
+      >
+        <Button type="button" onClick={reauthenticate}>
+          再読み込み
+        </Button>
+      </AuthMessage>
     );
   }
 
   if (!user.isAdmin) {
     return (
-      <div className="auth-page">
-        <div className="auth-form">
-          <h1>権限がありません</h1>
-          <p className="auth-error">この画面は管理者のみ利用できます。</p>
-          <a href="/">通常画面へ戻る</a>
-        </div>
-      </div>
+      <AuthMessage title="権限がありません" message="この画面は管理者のみ利用できます。">
+        <a href="/" className="text-sm underline underline-offset-4">
+          通常画面へ戻る
+        </a>
+      </AuthMessage>
     );
   }
 
@@ -137,64 +138,59 @@ export default function AdminApp() {
 
   return (
     <div>
-      <header className="app-header">
-        <div className="app-header-inner">
-          <h1>管理画面</h1>
-          <div className="period-nav">
-            <button type="button" onClick={() => setOffsetMonths((v) => v - 1)}>
-              ← 前期間
-            </button>
-            <button type="button" onClick={() => setOffsetMonths(0)}>
-              今日
-            </button>
-            <button type="button" onClick={() => setOffsetMonths((v) => v + 1)}>
-              翌期間 →
-            </button>
-          </div>
-          <div className="header-actions">
-            <a href="/">通常画面へ</a>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        title="管理画面"
+        onPrevMonth={() => setOffsetMonths((v) => v - 1)}
+        onNextMonth={() => setOffsetMonths((v) => v + 1)}
+        onToday={() => setOffsetMonths(0)}
+      >
+        <Button asChild variant="outline" size="sm">
+          <a href="/">通常画面へ</a>
+        </Button>
+      </PageHeader>
 
-      <main className="app-main">
-        <div className="admin-threshold-form">
-          <label htmlFor="admin-threshold">出社率の閾値(%)</label>
-          <input
+      <main className="mx-auto flex max-w-[1100px] flex-col items-center gap-5 p-3 sm:p-5 xl:max-w-[1400px] xl:p-8">
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <Label htmlFor="admin-threshold">出社率の閾値(%)</Label>
+          <Input
             id="admin-threshold"
             type="number"
             min={0}
             max={100}
+            className="w-20"
             value={thresholdInput}
             onChange={(e) => setThresholdInput(e.target.value)}
           />
-          <button type="button" onClick={applyThreshold}>
+          <Button type="button" variant="outline" onClick={applyThreshold}>
             下回るユーザーを抽出
-          </button>
+          </Button>
           {appliedThreshold !== null && (
-            <button type="button" onClick={clearThreshold}>
+            <Button type="button" variant="ghost" onClick={clearThreshold}>
               すべて表示
-            </button>
+            </Button>
           )}
         </div>
 
-        {users === null ? <p>読み込み中...</p> : <AdminUserTable users={filteredUsers} onSelectUser={setSelectedUserId} />}
+        {users === null ? <p className="text-sm text-muted-foreground">読み込み中...</p> : <AdminUserTable users={filteredUsers} onSelectUser={setSelectedUserId} />}
 
         <AdminAgentConnectionTable refreshKey={connectionsRefreshKey} />
       </main>
 
-      {selectedUserId && (
-        <div className="modal-overlay">
-          <div className="modal admin-detail-modal">
-            <AdminUserDetailPanel
-              detail={detail}
-              holidays={holidays}
-              onClose={() => setSelectedUserId(null)}
-              onDelete={deleteUser}
-            />
-          </div>
-        </div>
-      )}
+      <Dialog open={selectedUserId !== null} onOpenChange={(open) => !open && setSelectedUserId(null)}>
+        <DialogContent
+          showCloseButton={false}
+          aria-describedby={undefined}
+          className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-[900px]"
+        >
+          <DialogTitle className="sr-only">ユーザー詳細</DialogTitle>
+          <AdminUserDetailPanel
+            detail={detail}
+            holidays={holidays}
+            onClose={() => setSelectedUserId(null)}
+            onDelete={deleteUser}
+          />
+        </DialogContent>
+      </Dialog>
 
       {alertMessage && <AlertDialog message={alertMessage} onClose={() => setAlertMessage(null)} />}
     </div>

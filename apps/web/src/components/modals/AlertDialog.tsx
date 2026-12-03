@@ -1,3 +1,6 @@
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+
 interface Props {
   message: string;
   onClose: () => void;
@@ -5,15 +8,16 @@ interface Props {
 
 export function AlertDialog({ message, onClose }: Props) {
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <p>{message}</p>
-        <div className="modal-actions">
-          <button type="button" className="primary" onClick={onClose}>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent showCloseButton={false}>
+        <DialogTitle className="sr-only">お知らせ</DialogTitle>
+        <DialogDescription className="text-foreground">{message}</DialogDescription>
+        <DialogFooter>
+          <Button type="button" onClick={onClose}>
             OK
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

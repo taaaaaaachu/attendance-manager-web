@@ -1,5 +1,10 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { exportRecords } from "../../api/exportData";
+import { DATE_INPUT_CLASS } from "./Section";
 
 interface Props {
   defaultStart: string;
@@ -34,26 +39,41 @@ export function ExportModal({ defaultStart, defaultEnd, onClose }: Props) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>JSONエクスポート</h2>
-        <div className="field">
-          <label>開始日</label>
-          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      {/* 開いた瞬間にスマホのキーボードや日付ピッカーが出ないよう、入力欄へ自動でフォーカスしない */}
+      <DialogContent aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
+        <DialogHeader>
+          <DialogTitle>JSONエクスポート</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-1.5">
+          <Label htmlFor="export-start">開始日</Label>
+          <Input
+            id="export-start"
+            type="date"
+            className={DATE_INPUT_CLASS}
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
         </div>
-        <div className="field">
-          <label>終了日</label>
-          <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+        <div className="grid gap-1.5">
+          <Label htmlFor="export-end">終了日</Label>
+          <Input
+            id="export-end"
+            type="date"
+            className={DATE_INPUT_CLASS}
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
         </div>
-        <div className="modal-actions">
-          <button type="button" onClick={onClose}>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
             キャンセル
-          </button>
-          <button type="button" className="primary" disabled={exporting} onClick={handleExport}>
+          </Button>
+          <Button type="button" disabled={exporting} onClick={handleExport}>
             {exporting ? "エクスポート中..." : "エクスポート"}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

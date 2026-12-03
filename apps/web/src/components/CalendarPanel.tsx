@@ -43,12 +43,7 @@ function TileInteractionLayer({
 
   return (
     <div
-      className="tile-interaction-layer"
-      style={{
-        position: "absolute",
-        inset: 0,
-        cursor: clickable ? "pointer" : "default",
-      }}
+      className={`tile-interaction-layer absolute inset-0 ${clickable ? "cursor-pointer" : "cursor-default"}`}
       onPointerDown={(e) => {
         longPressFired.current = false;
         if (e.pointerType !== "touch" || !contextMenuEnabled) return;
@@ -133,10 +128,12 @@ export function CalendarPanel({
   }, []);
 
   return (
-    <div className={`calendar-panel${pulseBright ? " pulse-bright" : ""}`}>
+    <div
+      className={`calendar-panel flex w-full min-w-0 flex-wrap justify-center gap-4 xl:gap-10${pulseBright ? " pulse-bright" : ""}`}
+    >
       {months.map((month) => (
-        <div key={month.toISOString()} className="calendar-month">
-          <div className="calendar-month-label">
+        <div key={month.toISOString()} className="calendar-month w-full max-w-full min-w-0 min-[481px]:w-auto">
+          <div className="mb-1.5 text-center text-sm font-semibold xl:mb-2.5 xl:text-lg">
             {month.getFullYear()}年{month.getMonth() + 1}月
           </div>
           <Calendar
@@ -156,7 +153,7 @@ export function CalendarPanel({
               const holiday = isHoliday(dateStr, holidays, companyHolidays, companyWorkingDays);
               return (
                 <>
-                  {status && <span className="tile-status-emoji">{STATUS_EMOJI[status]}</span>}
+                  {status && <span className="mt-0.5 block text-sm leading-none xl:mt-1 xl:text-lg">{STATUS_EMOJI[status]}</span>}
                   <TileInteractionLayer
                     clickable={!readOnly && isWithinPeriod && !holiday}
                     contextMenuEnabled={!readOnly && isWithinPeriod}
